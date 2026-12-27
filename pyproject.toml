@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "subverify-bittensor"
+version = "1.0.0"
+description = "Zero-dependency Bittensor Metagraph Auditor, Yuma Consensus Adversarial Simulator, u16 Weight-Quantization Verifier & Statistical Release Gate (SARIF 2.1.0 + MCP)."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Zuhal Karadavut", email = "sicimzuhal@gmail.com"}]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+subverify = "subverify.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "SubVerify Bittensor Subnet Auditor",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/zuhalsicim/subverify-bittensor",
+          "rules": [
+            {
+              "id": "BT001",
+              "name": "U16WeightQuantizationCollapse",
+              "shortDescription": {
+                "text": "Validator float64 weights underflow or invert ranks under u16 quantization."
+              }
+            },
+            {
+              "id": "BT002",
+              "name": "WeightCopyingExposure",
+              "shortDescription": {
+                "text": "Subnet lacks commit-reveal protection or exhibits validator weight-copying collusion."
+              }
+            },
+            {
+              "id": "BT003",
+              "name": "SybilSplitGainViolation",
+              "shortDescription": {
+                "text": "Incentive mechanism rewards Sybil miner splitting."
+              }
+            },
+            {
+              "id": "BT004",
+              "name": "ValidatorStakeConcentration",
+              "shortDescription": {
+                "text": "Low Nakamoto-50 validator stake concentration or invalid weight values."
+              }
+            },
+            {
+              "id": "BT005",
+              "name": "ZeroEmissionUidStarvation",
+              "shortDescription": {
+                "text": "High fraction of registered UIDs receive zero emission."
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "BT004",
+          "level": "warning",
+          "message": {
+            "text": "SN1 validator stake Nakamoto-50 coefficient is 1 (top 1 validators hold >=50% stake; Gini=0.8117)."
+          },
+          "properties": {
+            "netuid": 1,
+            "subnet": "Apex"
+          }
+        },
+        {
+          "ruleId": "BT005",
+          "level": "note",
+          "message": {
+            "text": "SN1 has 244/256 (95.3%) UIDs receiving zero emission."
+          },
+          "properties": {
+            "netuid": 1,
+            "subnet": "Apex"
+          }
+        },
+        {
+          "ruleId": "BT004",
+          "level": "warning",
+          "message": {
+            "text": "SN18 validator stake Nakamoto-50 coefficient is 1 (top 1 validators hold >=50% stake; Gini=0.7244)."
+          },
+          "properties": {
+            "netuid": 18,
+            "subnet": "Zeus"
+          }
+        },
+        {
+          "ruleId": "BT005",
+          "level": "note",
+          "message": {
+            "text": "SN18 has 216/257 (84.0%) UIDs receiving zero emission."
+          },
+          "properties": {
+            "netuid": 18,
+            "subnet": "Zeus"
+          }
+        },
+        {
+          "ruleId": "BT002",
+          "level": "warning",
+          "message": {
+            "text": "SN64 has commit_reveal_weights_enabled=False \u2014 validators remain exposed to real-time weight copying."
+          },
+          "properties": {
+            "netuid": 64,
+            "subnet": "Chutes"
+          }
+        },
+        {
+          "ruleId": "BT004",
+          "level": "warning",
+          "message": {
+            "text": "SN64 validator stake Nakamoto-50 coefficient is 2 (top 2 validators hold >=50% stake; Gini=0.798)."
+          },
+          "properties": {
+            "netuid": 64,
+            "subnet": "Chutes"
+          }
+        },
+        {
+          "ruleId": "BT005",
+          "level": "note",
+          "message": {
+            "text": "SN64 has 228/256 (89.1%) UIDs receiving zero emission."
+          },
+          "properties": {
+            "netuid": 64,
+            "subnet": "Chutes"
+          }
+        }
+      ]
+    }
+  ]
+}

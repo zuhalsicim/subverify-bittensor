@@ -1,0 +1,268 @@
+{
+  "schema": "subverify-bittensor-snapshot/v1",
+  "generated_at": "2026-12-27T18:10:15.543544Z",
+  "finney": {
+    "network": "finney",
+    "endpoint": "https://entrypoint-finney.opentensor.ai:443",
+    "chain": "Bittensor",
+    "block_number": 9815879,
+    "block_hash_parent": "0x8692d84c04c38a34a9f42c584854b1473c4824b888739724333057e8e687cc55",
+    "spec_name": "node-subtensor",
+    "spec_version": 602,
+    "peers": 149,
+    "syncing": false,
+    "subnet_lock_cost_tao": 295.1899,
+    "total_active_subnets": 146
+  },
+  "testnet": {
+    "network": "testnet",
+    "endpoint": "https://test.finney.opentensor.ai:443",
+    "chain": "Bittensor",
+    "block_number": 8754231,
+    "block_hash_parent": "0xc67d25c3286e0bb5e7d2fffab854939f1ece7b63325c2764a2d5dc4d83cf4aff",
+    "spec_name": "node-subtensor",
+    "spec_version": 602,
+    "peers": 21,
+    "syncing": false,
+    "subnet_lock_cost_tao": 1.0,
+    "total_active_subnets": 803
+  },
+  "subnet_audits": [
+    {
+      "netuid": 1,
+      "network": "finney",
+      "subnet_name": "Apex",
+      "github_repo": "https://github.com/macrocosm-os/apex",
+      "block": 9815879,
+      "tempo": 99,
+      "kappa": 0.5,
+      "min_allowed_weights": 1,
+      "max_weights_limit": 65535,
+      "commit_reveal_weights_enabled": true,
+      "liquid_alpha_enabled": false,
+      "num_uids": 256,
+      "max_uids": 256,
+      "active_uids": 9,
+      "validator_permits": 11,
+      "total_validator_stake_tao": 2383921.84,
+      "nakamoto_50": 1,
+      "nakamoto_33": 1,
+      "validator_stake_gini": 0.8117,
+      "validator_stake_hhi": 0.5918,
+      "miner_incentive_gini": 0.2116,
+      "zero_emission_uids": 244,
+      "total_epoch_emission_tao": 81.180453,
+      "findings": [
+        {
+          "ruleId": "BT004",
+          "level": "warning",
+          "message": "SN1 validator stake Nakamoto-50 coefficient is 1 (top 1 validators hold >=50% stake; Gini=0.8117)."
+        },
+        {
+          "ruleId": "BT005",
+          "level": "note",
+          "message": "SN1 has 244/256 (95.3%) UIDs receiving zero emission."
+        }
+      ]
+    },
+    {
+      "netuid": 18,
+      "network": "finney",
+      "subnet_name": "Zeus",
+      "github_repo": "https://github.com/Orpheus-AI/Zeus",
+      "block": 9815879,
+      "tempo": 1800,
+      "kappa": 0.5,
+      "min_allowed_weights": 1,
+      "max_weights_limit": 65535,
+      "commit_reveal_weights_enabled": true,
+      "liquid_alpha_enabled": false,
+      "num_uids": 257,
+      "max_uids": 257,
+      "active_uids": 8,
+      "validator_permits": 7,
+      "total_validator_stake_tao": 3722196.58,
+      "nakamoto_50": 1,
+      "nakamoto_33": 1,
+      "validator_stake_gini": 0.7244,
+      "validator_stake_hhi": 0.5845,
+      "miner_incentive_gini": 0.9057,
+      "zero_emission_uids": 216,
+      "total_epoch_emission_tao": 1476.008236,
+      "findings": [
+        {
+          "ruleId": "BT004",
+          "level": "warning",
+          "message": "SN18 validator stake Nakamoto-50 coefficient is 1 (top 1 validators hold >=50% stake; Gini=0.7244)."
+        },
+        {
+          "ruleId": "BT005",
+          "level": "note",
+          "message": "SN18 has 216/257 (84.0%) UIDs receiving zero emission."
+        }
+      ]
+    },
+    {
+      "netuid": 64,
+      "network": "finney",
+      "subnet_name": "Chutes",
+      "github_repo": "https://github.com/chutesai/chutes",
+      "block": 9815880,
+      "tempo": 360,
+      "kappa": 0.5,
+      "min_allowed_weights": 1,
+      "max_weights_limit": 65535,
+      "commit_reveal_weights_enabled": false,
+      "liquid_alpha_enabled": false,
+      "num_uids": 256,
+      "max_uids": 256,
+      "active_uids": 13,
+      "validator_permits": 22,
+      "total_validator_stake_tao": 3692515.01,
+      "nakamoto_50": 2,
+      "nakamoto_33": 2,
+      "validator_stake_gini": 0.798,
+      "validator_stake_hhi": 0.2186,
+      "miner_incentive_gini": 0.456,
+      "zero_emission_uids": 228,
+      "total_epoch_emission_tao": 295.201647,
+      "findings": [
+        {
+          "ruleId": "BT002",
+          "level": "warning",
+          "message": "SN64 has commit_reveal_weights_enabled=False \u2014 validators remain exposed to real-time weight copying."
+        },
+        {
+          "ruleId": "BT004",
+          "level": "warning",
+          "message": "SN64 validator stake Nakamoto-50 coefficient is 2 (top 2 validators hold >=50% stake; Gini=0.798)."
+        },
+        {
+          "ruleId": "BT005",
+          "level": "note",
+          "message": "SN64 has 228/256 (89.1%) UIDs receiving zero emission."
+        }
+      ]
+    }
+  ],
+  "adversarial_yuma": {
+    "kappa": 0.5,
+    "cartel_stress": [
+      {
+        "cartel_stake_share": 0.2,
+        "bad_miner_incentive": 0.0,
+        "cartel_dividend_share": 0.0,
+        "resisted": true
+      },
+      {
+        "cartel_stake_share": 0.33,
+        "bad_miner_incentive": 0.0,
+        "cartel_dividend_share": 0.0,
+        "resisted": true
+      },
+      {
+        "cartel_stake_share": 0.49,
+        "bad_miner_incentive": 0.0,
+        "cartel_dividend_share": 0.0,
+        "resisted": true
+      }
+    ],
+    "cartel_all_resisted": true,
+    "sybil_split_gain": 0.0,
+    "sybil_resistant": true,
+    "weight_copying_demo": {
+      "validators_checked": 4,
+      "cosine_threshold": 0.995,
+      "max_pairwise_cosine": 1.0,
+      "suspect_pairs": [
+        {
+          "validator_a": 0,
+          "validator_b": 3,
+          "cosine_similarity": 1.0,
+          "js_divergence": 0.0
+        }
+      ],
+      "collusion_detected": true
+    },
+    "u16_quantization_clean": {
+      "ok": true,
+      "u16": [
+        65535,
+        39321,
+        19660,
+        6554
+      ],
+      "nonzero_fp": 4,
+      "nonzero_u16": 4,
+      "underflowed_uids": [],
+      "rank_preservation": 1.0,
+      "l1_simplex_drift": 8e-06,
+      "issues": []
+    },
+    "u16_quantization_underflow_probe": {
+      "ok": true,
+      "u16": [
+        65535,
+        3,
+        3,
+        1,
+        0
+      ],
+      "nonzero_fp": 5,
+      "nonzero_u16": 4,
+      "underflowed_uids": [
+        4
+      ],
+      "rank_preservation": 0.9,
+      "l1_simplex_drift": 2.2e-05,
+      "issues": [
+        {
+          "rule": "BT001",
+          "severity": "warning",
+          "msg": "1 nonzero float64 miner weight(s) collapsed to 0 under u16 quantization (UIDs [4])"
+        },
+        {
+          "rule": "BT001",
+          "severity": "warning",
+          "msg": "u16 quantization collapsed or inverted 1/10 ordered miner pairs (rank preservation=0.9000)"
+        }
+      ]
+    }
+  },
+  "release_gate_examples": {
+    "ship_upgrade": {
+      "decision": "SHIP",
+      "n_tasks": 60,
+      "baseline_rate": 0.6667,
+      "candidate_rate": 0.8667,
+      "candidate_wins_n10": 14,
+      "baseline_wins_n01": 2,
+      "discordant_pairs": 16,
+      "delta": 0.2,
+      "exact_sign_pvalue": 0.004181,
+      "ci_95": [
+        0.0795,
+        0.3205
+      ],
+      "alpha": 0.05,
+      "min_delta": 0.02
+    },
+    "underpowered_inconclusive": {
+      "decision": "INCONCLUSIVE",
+      "n_tasks": 20,
+      "baseline_rate": 0.7,
+      "candidate_rate": 0.8,
+      "candidate_wins_n10": 4,
+      "baseline_wins_n01": 2,
+      "discordant_pairs": 6,
+      "delta": 0.1,
+      "exact_sign_pvalue": 0.6875,
+      "ci_95": [
+        -0.136,
+        0.336
+      ],
+      "alpha": 0.05,
+      "min_delta": 0.02
+    }
+  }
+}
