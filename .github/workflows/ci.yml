@@ -14,6 +14,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run SubVerify unit tests (zero dependencies)
-        run: PYTHONPATH=src python -m unittest -v tests/test_subverify.py
+        run: PYTHONPATH=src python -m unittest discover -v -s tests
+      - name: Run offline browser logic regressions
+        run: node --test tests/test_web_quality.mjs
       - name: Run Yuma adversarial stress suite
         run: PYTHONPATH=src python -m subverify.cli adversarial

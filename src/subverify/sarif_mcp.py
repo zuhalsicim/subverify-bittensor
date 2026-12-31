@@ -59,7 +59,7 @@ SUBVERIFY_MCP_TOOLS = [
     },
     {
         "name": "bt_release_gate",
-        "description": "Run exact paired binomial sign test & 95% CI release gate (SHIP / HOLD / INCONCLUSIVE) comparing baseline vs candidate validator scoring outputs.",
+        "description": "Run an exact paired binomial sign test and approximate 95% Wilson-component interval release gate (SHIP / HOLD / INCONCLUSIVE) comparing baseline vs candidate validator scoring outputs.",
         "inputSchema": {
             "type": "object",
             "properties": {

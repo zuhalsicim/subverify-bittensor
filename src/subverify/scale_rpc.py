@@ -46,14 +46,21 @@ class ScaleReader:
         self.pos = 0
 
     def read_u8(self) -> int:
+        if self.pos >= len(self.data):
+            raise ValueError("Truncated SCALE payload")
         v = self.data[self.pos]
         self.pos += 1
         return v
 
     def read_bool(self) -> bool:
-        return self.read_u8() != 0
+        tag = self.read_u8()
+        if tag not in (0, 1):
+            raise ValueError("Invalid SCALE boolean tag")
+        return tag == 1
 
     def read_bytes(self, n: int) -> bytes:
+        if n < 0 or self.pos + n > len(self.data):
+            raise ValueError("Truncated or invalid SCALE length")
         out = self.data[self.pos : self.pos + n]
         self.pos += n
         return out
@@ -89,7 +96,9 @@ class ScaleReader:
 
 
 def subtensor_rpc(method: str, params: list[Any] | None = None, network: str = "finney", timeout: float = 15.0) -> Any:
-    url = ENDPOINTS.get(network, network)
+    if network not in ENDPOINTS:
+        raise ValueError("network must be finney or testnet")
+    url = ENDPOINTS[network]
     payload = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or []}).encode("utf-8")
     req = urllib.request.Request(
         url,
@@ -106,8 +115,8 @@ def subtensor_rpc(method: str, params: list[Any] | None = None, network: str = "
 def decode_single_selective_field(raw: bytes, field_index: int, kind: str) -> Any:
     """Decode one selected Option<T> field at `field_index` from a SelectiveMetagraph SCALE payload."""
     r = ScaleReader(raw)
-    # Outer Option<SelectiveMetagraph>: 0x01 = Some
-    if r.read_u8() != 1:
+    # Outer SCALE Option<SelectiveMetagraph>: 0x01 = Some, 0x00 = None
+    if not r.read_bool():
         return None
     # Field 0 is always Compact<NetUid> (not Option) unless omitted — wait: in SelectiveMetagraph
     # field 0 (netuid) is Compact<u16> always present, then fields 1..76 are Option<T> (0x00=None, 0x01=Some).
@@ -119,8 +128,8 @@ def decode_single_selective_field(raw: bytes, field_index: int, kind: str) -> An
         tag = r.read_u8()
         if tag != 0:
             raise ValueError(f"Expected None (0x00) before field {field_index}, got {tag:#x} at pos {r.pos-1}")
-    present = r.read_u8()
-    if present == 0:
+    present = r.read_bool()
+    if not present:
         return None
     if kind == "compact":
         return r.read_compact()
@@ -134,7 +143,7 @@ def decode_single_selective_field(raw: bytes, field_index: int, kind: str) -> An
         return bytes(r.read_vec_compact()).decode("utf-8", errors="replace")
     if kind == "identity_name":
         # Option<SubnetIdentityV3> -> outer Some(1), then first field subnet_name: Vec<u8>
-        if r.read_u8() == 0:
+        if not r.read_bool():
             return None
         name = r.read_string()
         github = r.read_string()
@@ -154,7 +163,7 @@ def fetch_chain_status(network: str = "finney") -> dict[str, Any]:
     total_subnets = ScaleReader(all_dyn).read_compact()
     return {
         "network": network,
-        "endpoint": ENDPOINTS.get(network, network),
+        "endpoint": ENDPOINTS[network],
         "chain": chain,
         "block_number": int(header["number"], 16),
         "block_hash_parent": header.get("parentHash"),
@@ -198,7 +207,7 @@ def fetch_live_subnet_metagraph(netuid: int, network: str = "finney") -> dict[st
         raw = bytes(subtensor_rpc("subnetInfo_getSelectiveMetagraph", [netuid, [fidx]], network))
         out[key] = decode_single_selective_field(raw, fidx, kind)
     # Normalize u16 PerU16 vectors to [0, 1] floats and rao stakes to TAO/Alpha
-    out["kappa_norm"] = round((out["kappa"] or 32767) / 65535.0, 4)
+    out["kappa_norm"] = round((out["kappa"] if out["kappa"] is not None else 32767) / 65535.0, 4)
     out["incentives_norm"] = [v / 65535.0 for v in (out["incentives"] or [])]
     out["dividends_norm"] = [v / 65535.0 for v in (out["dividends"] or [])]
     out["consensus_norm"] = [v / 65535.0 for v in (out["consensus"] or [])]

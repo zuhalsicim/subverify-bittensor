@@ -67,23 +67,23 @@
       </div>
     </div>
     <div class="pills">
-      <span class="pill pill-em" id="finneyBadge">Finney Mainnet Verified</span>
+      <span class="pill pill-em" id="finneyBadge">Finney Snapshot - Dec 27, 2026</span>
       <span class="pill pill-cy">6-Tool MCP &middot; SARIF 2.1.0</span>
-      <button class="btn btn-sec" id="btnExportSarif">Download SARIF 2.1.0</button>
+      <button class="btn btn-sec" id="btnExportSarif" disabled>Download SARIF 2.1.0</button>
     </div>
   </header>
 
   <main class="container">
     <section class="kpis">
       <div class="card">
-        <div class="k-lbl">Finney Mainnet Block</div>
+        <div class="k-lbl">Finney Snapshot Block</div>
         <div class="k-val" id="kpiBlock">#9,815,879</div>
         <div class="k-sub" id="kpiSubnets">146 active subnets &middot; spec v602</div>
       </div>
       <div class="card">
-        <div class="k-lbl">Subnet Lock Cost</div>
+        <div class="k-lbl">Snapshot Lock Cost</div>
         <div class="k-val" id="kpiLock">295.19 TAO</div>
-        <div class="k-sub" id="kpiTestnet">Testnet #8,754,231 live verified</div>
+        <div class="k-sub" id="kpiTestnet">Testnet #8,754,231 snapshot</div>
       </div>
       <div class="card">
         <div class="k-lbl">Yuma Cartel Stress (49%)</div>
@@ -98,7 +98,7 @@
     </section>
 
     <nav class="tabs">
-      <button class="tab active" data-tab="finney">1. Live Finney Mainnet Subnet Audits</button>
+      <button class="tab active" data-tab="finney">1. Recorded Finney Mainnet Subnet Audits</button>
       <button class="tab" data-tab="yuma">2. Interactive Yuma Cartel &amp; Weight-Copy Lab</button>
       <button class="tab" data-tab="u16">3. u16 Quantization &amp; Exact Release Gate</button>
     </nav>
@@ -106,8 +106,8 @@
     <section id="pane-finney" class="tab-pane active">
       <div class="card" style="margin-bottom:1rem;">
         <div class="p-head">
-          <h2>Live SCALE-Decoded Finney Mainnet Metagraph Audits (SN1, SN18, SN64)</h2>
-          <span class="pill pill-am">Direct Subtensor SelectiveMetagraph RPC</span>
+          <h2>Recorded SCALE-Decoded Finney Mainnet Metagraph Audits (SN1, SN18, SN64)</h2>
+          <span class="pill pill-am">Captured by CLI via Subtensor RPC</span>
         </div>
         <div style="overflow-x:auto;">
           <table>
@@ -122,7 +122,7 @@
       </div>
       <div class="card">
         <div class="p-head">
-          <h3>Live Audit Snapshot &amp; SARIF 2.1.0 Findings</h3>
+          <h3>Recorded Audit Snapshot &amp; SARIF 2.1.0 Findings</h3>
           <button class="btn btn-pri" id="btnPingFinney">Ping Live Finney Mainnet Block Now</button>
         </div>
         <pre id="finneyLog"></pre>
@@ -134,7 +134,7 @@
         <div class="card">
           <div class="p-head">
             <h3>Yuma Consensus Adversarial Simulator</h3>
-            <span class="pill pill-cy">Exact kappa Clipping</span>
+            <span class="pill pill-cy">Illustrative kappa Clipping</span>
           </div>
           <label>Consensus Threshold kappa (<span id="lblKappa">0.50</span>)</label>
           <input type="range" id="inKappa" min="0.20" max="0.80" step="0.05" value="0.50" />
@@ -144,7 +144,7 @@
             <button class="btn btn-pri" id="btnRunYuma">Simulate Yuma Epoch</button>
             <button class="btn btn-sec" id="btnRunCopy">Run Weight-Copying Collusion Detector</button>
           </div>
-          <p class="sub">Adjust cartel stake above and below kappa to watch exact Yuma Consensus clipping suppress malicious miner emission to 0.0000 while cartel share &lt; kappa, and break abruptly at share &ge; kappa.</p>
+          <p class="sub">Illustrative offline model, not verified against the full on-chain runtime. Results apply only to this synthetic fixture.</p>
         </div>
         <div class="card">
           <div class="p-head"><h3>Yuma Consensus Output</h3></div>
@@ -168,7 +168,7 @@
           <hr style="border:0;border-top:1px solid var(--border);margin:1rem 0;" />
           <div class="p-head">
             <h3>Exact Paired Validator Upgrade Release Gate</h3>
-            <span class="pill pill-em">Binomial Sign Test</span>
+            <span class="pill pill-em">Exact sign test + approximate Wilson interval</span>
           </div>
           <div class="grid2" style="grid-template-columns:1fr 1fr 1fr;gap:0.5rem;">
             <div><label>Total Tasks (N)</label><input type="number" id="inN" value="60" min="5" /></div>
@@ -194,6 +194,7 @@
 
   <script>
     const FALLBACK_SNAP = {
+      generated_at: "2026-12-27T18:10:15.543544Z",
       finney: { block_number: 9815879, total_active_subnets: 146, spec_version: 602, subnet_lock_cost_tao: 295.1899 },
       testnet: { block_number: 8754231, spec_version: 602 },
       subnet_audits: [
@@ -207,16 +208,26 @@
 
     function renderSnapshot(snap) {
       document.getElementById('kpiBlock').textContent = '#' + Number(snap.finney.block_number).toLocaleString();
+      document.getElementById('finneyBadge').textContent = "Recorded snapshot: " + (snap.generated_at || "date unavailable");
       document.getElementById('kpiSubnets').textContent = `${snap.finney.total_active_subnets} active subnets · spec v${snap.finney.spec_version}`;
       document.getElementById('kpiLock').textContent = `${Number(snap.finney.subnet_lock_cost_tao).toFixed(2)} TAO`;
-      document.getElementById('kpiTestnet').textContent = `Testnet #${Number(snap.testnet.block_number).toLocaleString()} live verified`;
+      document.getElementById('kpiTestnet').textContent = `Testnet #${Number(snap.testnet.block_number).toLocaleString()} snapshot`;
       const tbody = document.getElementById('subnetRows');
       tbody.innerHTML = '';
       for (const s of snap.subnet_audits) {
         const tr = document.createElement('tr');
-        const crHtml = s.commit_reveal_weights_enabled ? '<span class="good">ENABLED</span>' : '<span class="bad">DISABLED (BT002)</span>';
-        const fTxt = (s.findings || []).map(f => `[${f.ruleId}]`).join(' ') || '<span class="good">CLEAN</span>';
-        tr.innerHTML = `<td><b>SN${s.netuid}</b> ${s.subnet_name}</td><td>${s.num_uids}</td><td>${s.validator_permits}</td><td>${Number(s.total_validator_stake_tao).toLocaleString()} TAO</td><td class="${s.nakamoto_50<=2?'warn':'good'}">${s.nakamoto_50}</td><td>${s.validator_stake_gini}</td><td>${crHtml}</td><td>${fTxt}</td>`;
+        const cr = s.commit_reveal_weights_enabled ? 'ENABLED' : 'DISABLED (BT002)';
+        const fTxt = (s.findings || []).map(f => `[${f.ruleId}]`).join(' ') || 'CLEAN';
+        const cells = [`SN${s.netuid} ${s.subnet_name}`,s.num_uids,s.validator_permits,
+          `${Number(s.total_validator_stake_tao).toLocaleString()} TAO`,s.nakamoto_50,s.validator_stake_gini,cr,fTxt];
+        for (const [i,value] of cells.entries()) {
+          const td=document.createElement('td');
+          td.textContent=String(value);
+          if(i===4) td.className=s.nakamoto_50<=2?'warn':'good';
+          if(i===6) td.className=s.commit_reveal_weights_enabled?'good':'bad';
+          if(i===7 && fTxt==='CLEAN') td.className='good';
+          tr.appendChild(td);
+        }
         tbody.appendChild(tr);
       }
       document.getElementById('finneyLog').textContent = JSON.stringify(snap, null, 2);
@@ -263,7 +274,12 @@
     }
 
     function runQuant() {
-      const ws = document.getElementById('inWeights').value.split(',').map(x => parseFloat(x.trim())).filter(x => !Number.isNaN(x));
+      const tokens = document.getElementById('inWeights').value.split(',').map(x => x.trim());
+      const ws = tokens.map(x => Number(x));
+      if (tokens.some(x => !x) || ws.some(x => !Number.isFinite(x) || x < 0) || ws.length > 10000 || !ws.some(x => x > 0)) {
+        document.getElementById('u16Out').textContent = JSON.stringify({error: "Enter 1-10,000 finite nonnegative numbers; at least one must be positive."}, null, 2);
+        return;
+      }
       const maxW = Math.max(...ws);
       const u16 = ws.map(w => Math.round((w / maxW) * 65535));
       const underflowed = ws.map((w, i) => (w > 0 && u16[i] === 0 ? i : -1)).filter(i => i >= 0);
@@ -275,30 +291,46 @@
         float64_weights: ws, u16_quantized: u16, underflowed_uids: underflowed,
         collapsed_or_inverted_pairs: collapsed,
         rank_preservation: +(conc / Math.max(1, conc + collapsed)).toFixed(4),
-        finding: underflowed.length ? `BT001 WARNING: ${underflowed.length} nonzero miner weight(s) collapsed to 0 under u16!` : "PASS: Clean u16 quantization"
+        finding: underflowed.length || collapsed ? "BT001 WARNING: quantization loses nonzero weights or rank distinctions" : "PASS: Clean u16 quantization"
       }, null, 2);
     }
 
-    function comb(n, k) {
-      let r = 1;
-      for (let i = 1; i <= k; i++) r = r * (n - i + 1) / i;
-      return r;
+    function twoSidedBinomial(n, k) {
+      if (!n) return 1;
+      const m = Math.min(k, n-k);
+      let logP = -n*Math.LN2;
+      for (let i=1; i<=m; i++) logP += Math.log(n-i+1)-Math.log(i);
+      let relative = 1, total = 1;
+      for (let i=m; i>0; i--) {
+        relative *= i/(n-i+1);
+        total += relative;
+      }
+      return Math.min(1, 2*Math.exp(logP)*total);
     }
 
     function runGate() {
-      const n = Math.max(1, parseInt(document.getElementById('inN').value, 10));
-      const n10 = Math.max(0, parseInt(document.getElementById('inN10').value, 10));
-      const n01 = Math.max(0, parseInt(document.getElementById('inN01').value, 10));
-      const disc = n10 + n01;
-      const m = Math.min(n10, n01);
-      let tail = 0;
-      for (let i = 0; i <= m; i++) tail += comb(disc, i) * Math.pow(0.5, disc);
-      const p = Math.min(1, 2 * tail);
-      const delta = (n10 - n01) / n;
-      const se = Math.sqrt(Math.max(0, (n10 + n01)/(n*n) - (delta*delta)/n));
-      const lo = +(delta - 1.96*se).toFixed(4), hi = +(delta + 1.96*se).toFixed(4);
-      const decision = (p < 0.05 && delta >= 0.02 && lo > 0) ? "SHIP" : (p < 0.05 && delta < 0 ? "HOLD" : "INCONCLUSIVE");
-      document.getElementById('u16Out').textContent = JSON.stringify({ decision, n_tasks: n, candidate_wins_n10: n10, baseline_wins_n01: n01, delta: +delta.toFixed(4), exact_sign_pvalue: +p.toFixed(6), ci_95: [lo, hi] }, null, 2);
+      const fields = ['inN','inN10','inN01'].map(id => document.getElementById(id).value.trim());
+      const [n,n10,n01] = fields.map(Number);
+      if (fields.some(x => !x) || ![n,n10,n01].every(Number.isSafeInteger) ||
+          n<1 || n>10000 || n10<0 || n01<0 || n10+n01>n) {
+        document.getElementById('u16Out').textContent = JSON.stringify({error:"Enter integer task counts (1-10,000); wins must be nonnegative and total wins cannot exceed N."},null,2);
+        return;
+      }
+      const p = twoSidedBinomial(n10+n01,n10);
+      const delta = (n10-n01)/n;
+      // 95% difference interval from two Bonferroni-adjusted marginal
+      // approximate Wilson intervals; covers boundary inputs without collapse.
+      const z=2.241402727604946;
+      function wilson(count) {
+        const q=count/n, den=1+z*z/n;
+        const center=(q+z*z/(2*n))/den;
+        const half=z*Math.sqrt(q*(1-q)/n+z*z/(4*n*n))/den;
+        return [Math.max(0,center-half),Math.min(1,center+half)];
+      }
+      const wins=wilson(n10), losses=wilson(n01);
+      const lo=Math.max(-1,wins[0]-losses[1]), hi=Math.min(1,wins[1]-losses[0]);
+      const decision = (p<0.05 && delta>=0.02 && lo>0) ? "SHIP" : (p<0.05 && delta<0 ? "HOLD" : "INCONCLUSIVE");
+      document.getElementById('u16Out').textContent = JSON.stringify({decision,n_tasks:n,candidate_wins_n10:n10,baseline_wins_n01:n01,delta:+delta.toFixed(4),exact_sign_pvalue:+p.toFixed(6),ci_95:[+lo.toFixed(4),+hi.toFixed(4)],ci_method:"paired_wilson_bonferroni_approximate"},null,2);
     }
 
     async function pingFinney() {
@@ -310,11 +342,10 @@
         });
         const j = await res.json();
         const blk = parseInt(j.result.number, 16);
-        document.getElementById('kpiBlock').textContent = '#' + blk.toLocaleString();
-        document.getElementById('finneyBadge').textContent = `LIVE Finney #${blk.toLocaleString()}`;
-        log.textContent = `[LIVE FINNEY PING OK] Block #${blk.toLocaleString()} | parent=${j.result.parentHash}\n\n` + JSON.stringify(liveSnap, null, 2);
+        document.getElementById('finneyBadge').textContent = `Live head ping: #${blk.toLocaleString()} (table unchanged)`;
+        log.textContent = `[LIVE HEAD PING ONLY] Block #${blk.toLocaleString()} | parent=${j.result.parentHash}. Metrics below are the recorded CLI snapshot, not refreshed.\n\n` + JSON.stringify(liveSnap, null, 2);
       } catch (e) {
-        log.textContent = `[NOTE] Browser CORS blocked direct RPC ping (${e.message}); displaying verified CLI Finney snapshot:\n\n` + JSON.stringify(liveSnap, null, 2);
+        log.textContent = `[NOTE] Live head ping unavailable (${e.message}); displaying recorded CLI snapshot:\n\n` + JSON.stringify(liveSnap, null, 2);
       }
     }
 
@@ -332,7 +363,8 @@
     document.getElementById('btnGate').addEventListener('click', runGate);
     document.getElementById('btnPingFinney').addEventListener('click', pingFinney);
     document.getElementById('btnExportSarif').addEventListener('click', () => {
-      const payload = liveSarif || { version: '2.1.0', runs: [{ tool: { driver: { name: 'SubVerify' } }, results: [] }] };
+      if (!liveSarif) return;
+      const payload = liveSarif;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
       a.download = 'subverify-audit.sarif';
@@ -340,7 +372,7 @@
     });
 
     fetch('./artifacts/live-finney-audit.json').then(r => r.ok ? r.json() : FALLBACK_SNAP).then(d => { liveSnap = d; renderSnapshot(d); }).catch(() => renderSnapshot(FALLBACK_SNAP));
-    fetch('./artifacts/subverify-audit.sarif').then(r => r.ok ? r.json() : null).then(d => { liveSarif = d; }).catch(() => {});
+    fetch('./artifacts/subverify-audit.sarif').then(r => r.ok ? r.json() : null).then(d => { liveSarif = d; document.getElementById('btnExportSarif').disabled = !d; }).catch(() => {});
     runYuma();
     runQuant();
   </script>
