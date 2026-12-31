@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+from statistics import NormalDist
 from typing import Any
 
 
@@ -113,8 +114,15 @@ def _binom_two_sided_pvalue(k: int, n: int) -> float:
     if n == 0:
         return 1.0
     m = min(k, n - k)
-    tail = sum(math.comb(n, i) * (0.5 ** n) for i in range(0, m + 1))
-    return min(1.0, 2.0 * tail)
+    # Integer arithmetic avoids coefficient overflow and premature underflow.
+    # Conversion to float occurs only for the final probability.
+    coefficient = 1
+    numerator = 1
+    for i in range(1, m + 1):
+        coefficient = coefficient * (n - i + 1) // i
+        numerator += coefficient
+    denominator = 1 << n
+    return min(1.0, (2 * numerator) / denominator)
 
 
 def paired_validator_release_gate(
@@ -124,11 +132,21 @@ def paired_validator_release_gate(
     alpha: float = 0.05,
     min_delta: float = 0.02,
 ) -> dict[str, Any]:
-    """Exact paired release gate (exact McNemar/binomial sign test + Tango score CI)
-    for deciding whether a candidate validator reward/scoring upgrade should SHIP, HOLD, or INCONCLUSIVE.
+    """Exact McNemar/binomial sign p-value plus a approximate simultaneous Wilson component interval.
+    Decisions are screening aids, not guarantees, and assume independent paired tasks.
+    We build a difference interval from two marginal Wilson intervals at Bonferroni
+    levels. It is conservative by construction relative to the marginal intervals,
+    but Wilson marginal coverage is approximate rather than exact. The exact test
+    also protects against calling significance solely from an asymptotic interval.
     """
     if len(baseline_pass) != len(candidate_pass) or len(baseline_pass) == 0:
         raise ValueError("baseline_pass and candidate_pass must be equal-length non-empty boolean sequences")
+    if any(type(x) is not bool for x in baseline_pass + candidate_pass):
+        raise ValueError("Both inputs must contain booleans only")
+    if not math.isfinite(alpha) or not 1e-12 <= alpha < 1:
+        raise ValueError("alpha must be finite and in [1e-12, 1)")
+    if not math.isfinite(min_delta) or not 0 <= min_delta <= 1:
+        raise ValueError("min_delta must be finite and in [0, 1]")
     n = len(baseline_pass)
     n10 = sum(1 for b, c in zip(baseline_pass, candidate_pass) if (not b) and c)  # candidate wins
     n01 = sum(1 for b, c in zip(baseline_pass, candidate_pass) if b and (not c))  # baseline wins
@@ -139,12 +157,21 @@ def paired_validator_release_gate(
     delta = (n10 - n01) / n
     p_val = _binom_two_sided_pvalue(n10, disc)
 
-    # Newcombe/Tango paired score-style normal interval on delta = (n10 - n01) / n
-    z = 1.959964 if abs(alpha - 0.05) < 1e-6 else 1.959964
-    var_hat = max(0.0, (n10 + n01) / (n * n) - (delta * delta) / n)
-    se = math.sqrt(var_hat) if var_hat > 0 else 0.0
-    ci_low = max(-1.0, delta - z * se)
-    ci_high = min(1.0, delta + z * se)
+    # Simultaneous marginal Wilson components for the two discordant outcomes.
+    # A Bonferroni allocation uses two marginal (1-alpha/2) intervals. The
+    # difference bounds allow dependence, without assuming independent p+ and p-.
+    # Wilson coverage remains approximate. Nondegenerate for all-zero/all-one.
+    z = NormalDist().inv_cdf(1 - alpha / 4)
+    def wilson(count: int) -> tuple[float, float]:
+        phat = count / n
+        den = 1 + z*z/n
+        center = (phat + z*z/(2*n)) / den
+        half = z * math.sqrt(phat*(1-phat)/n + z*z/(4*n*n)) / den
+        return max(0.0, center-half), min(1.0, center+half)
+    win_lo, win_hi = wilson(n10)
+    loss_lo, loss_hi = wilson(n01)
+    ci_low = max(-1.0, win_lo-loss_hi)
+    ci_high = min(1.0, win_hi-loss_lo)
 
     if p_val < alpha and delta >= min_delta and ci_low > 0:
         decision = "SHIP"
@@ -163,7 +190,11 @@ def paired_validator_release_gate(
         "discordant_pairs": disc,
         "delta": round(delta, 4),
         "exact_sign_pvalue": round(p_val, 6),
-        "ci_95": [round(ci_low, 4), round(ci_high, 4)],
+        "confidence_interval": [round(ci_low, 4), round(ci_high, 4)],
+        "confidence_level": 1 - alpha,
+        "ci_method": "paired_wilson_bonferroni_approximate",
+        # Preserve the legacy field for callers requesting the 95% level.
+        "ci_95": [round(ci_low, 4), round(ci_high, 4)] if abs(alpha - 0.05) < 1e-12 else None,
         "alpha": alpha,
         "min_delta": min_delta,
     }
